@@ -17,6 +17,10 @@ config TARGET_YOUHUA_PT1500_H10_CT_2P5G
 	bool "Youhua PT1500-H10-CT 2.5G"
 	select SOC_RTL9617C
 
+config TARGET_YOUHUA_PT1500_H01_2P5G
+	bool "Youhua PT1500-H01 2.5G"
+	select SOC_RTL9617C
+
 config TARGET_YOUHUA_PT1570_H10_CT_2P5G
 	bool "Youhua PT1570-H10-CT 2.5G"
 	select SOC_RTL9617C
@@ -32,6 +36,7 @@ config TARGET_YOUHUA_PT1570_H10_CU_2P5G
 source "board/tianyi/tyfza1/Kconfig"
 source "board/tianyi/tyfca1/Kconfig"
 source "board/youhua/pt1500-h10-ct/Kconfig"
+source "board/youhua/pt1500-h01/Kconfig"
 source "board/youhua/pt1570-h10-ct/Kconfig"
 source "board/youhua/pt1570-r10-cu/Kconfig"
 source "board/youhua/pt1570-h10-cu/Kconfig"

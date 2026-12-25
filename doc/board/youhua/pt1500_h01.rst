@@ -1,0 +1,32 @@
+.. SPDX-License-Identifier: GPL-2.0+
+
+Youhua PT1500-H01
+=================
+
+The Youhua PT1500-H01 board uses the Realtek RTL9617C SoC and provides a
+2.5-Gigabit or 4-Gigabit Ethernet port together with gigabit Ethernet ports.
+It is the wired variant of the PT1500-H10-CT: the two boards share the SoC,
+the flash layout, the lamp and key wiring, and differ only in that the
+PT1500-H10-CT carries an FXS telephone port.
+
+Build target
+------------
+
+.. code-block:: bash
+
+   make youhua-pt1500-h01-2p5g_defconfig
+
+The default device tree is:
+
+.. code-block:: none
+
+   rtl9617c-youhua-pt1500-h01-2p5g
+
+Board files
+-----------
+
+The board implementation is under ``board/youhua/pt1500-h01/``. The board
+Kconfig sets the Youhua vendor, PT1500-H01 model and RTL9617C SoC metadata.
+
+The common SoC nodes are provided by ``arch/arm/dts/rtl9617c.dtsi``. The board
+DTS adds the PT1500-H01 nodes, flash partitions and board-specific aliases.
