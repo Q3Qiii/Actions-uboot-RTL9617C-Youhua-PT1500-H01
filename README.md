@@ -1,30 +1,15 @@
-# RTL9617C U-Boot（带 Web Failsafe）
+# RTL9617C U-Boot（带 Web Failsafe）— Youhua PT1500-H01
 
-[English](README_EN.md)
+本仓库 fork 自 [lyq1996/rtl9617c-uboot](https://github.com/lyq1996/rtl9617c-uboot)，**仅维护 Youhua PT1500-H01 2.5G 一个机型**。其他机型请使用上游仓库。
 
-本仓库 fork 自 [lyq1996/rtl9617c-uboot](https://github.com/lyq1996/rtl9617c-uboot)，在保留上游全部机型的基础上，新增 **Youhua PT1500-H01 2.5G** 板级支持。
-
-## 本仓库相对上游的改动
-
-| 类型 | 路径 |
-| --- | --- |
-| 板级实现 | `board/youhua/pt1500-h01/`（Kconfig、Makefile、board.c、layout.c、desc-2p5g.c、pt1500-h01.env） |
-| 编译配置 | `configs/youhua-pt1500-h01-2p5g_defconfig` |
-| 设备树 | `arch/arm/dts/rtl9617c-youhua-pt1500-h01-2p5g.dts` |
-| 发布配置 | `tools/release/boards/youhua-pt1500-h01-2p5g.json` |
-| Stock 基线 | `tools/release/stocks/youhua-pt1500-h01-2p5g/stock-mtd0.bin` |
-| 文档 | `doc/board/youhua/pt1500_h01.rst` |
-
-其余机型、构建脚本与 Web failsafe 代码与上游保持一致。
-
-## PT1500-H01 硬件
+## 硬件
 
 | 项目 | 规格 |
 | --- | --- |
 | SoC | Realtek RTL9617C（Taurus 家族） |
 | 有线端口 | 1 × 2.5GE + 3 × GE |
 | 无线 | 无（本机型不带 Wi-Fi 硬件） |
-| 电话口 | 无（与 PT1500-H10-CT 的唯一硬件差异） |
+| 电话口 | 无 |
 | Flash | SPI NAND 256 MiB |
 | 启动分区 | `boot` 2 MiB，双 FIP slot（0x40000 / 0x100000，各 0xc0000） |
 | 环境变量 | `env` 0x280000、`env2` 0x2c0000，各 0x40000，冗余存储 |
@@ -38,17 +23,16 @@
 
 灯位说明：2.5G 口指示灯由 PHY 自身驱动，不在 GPIO 灯表内；本机型无 FXS 电话口，因此没有 FXS 灯位；`usb1` 灯位未启用。
 
-## 支持机型
+## 板级文件
 
-- Youhua PT1500-H01 2.5G（本仓库新增）
-- Tianyi TYFZA1 V1.0.4
-- Tianyi TYFZA1 V1.0.5
-- Tianyi TYFCA1 V1.0.4
-- Tianyi TYFCA1 V1.0.5
-- Youhua PT1500-H10-CT 2.5G
-- Youhua PT1570-H10-CT 2.5G
-- Youhua PT1570-H10-CU 2.5G
-- Youhua PT1570-R10-CU 4GE
+| 类型 | 路径 |
+| --- | --- |
+| 板级实现 | `board/youhua/pt1500-h01/`（Kconfig、Makefile、board.c、layout.c、desc-2p5g.c、pt1500-h01.env） |
+| 编译配置 | `configs/youhua-pt1500-h01-2p5g_defconfig` |
+| 设备树 | `arch/arm/dts/rtl9617c-youhua-pt1500-h01-2p5g.dts` |
+| 发布配置 | `tools/release/boards/youhua-pt1500-h01-2p5g.json` |
+| Stock 基线 | `tools/release/stocks/youhua-pt1500-h01-2p5g/stock-mtd0.bin` |
+| 文档 | `doc/board/youhua/pt1500_h01.rst` |
 
 ## 说明
 
@@ -63,18 +47,14 @@ U-Boot 阶段不支持 2.5G 外置 PHY，原因如下：
 
 ### 旧版 BL2/BL31
 
-不接受新增仍使用旧版或有缺陷 BL2/BL31 的发布记录或 stock 基线的 PR。目前已知有问题的 BL2/BL31 基线包括：
+本机型要求 BL2/BL31 为当前新版基线。已知有问题的旧基线包括：
 
-- BL31 v1.5（Built: May 12 2022，g15ac7ae75），例如 Youhua PT1570-R10-C 4GE
-- BL31 v1.5（Built: Feb 22 2023，g6ebaf080d），例如 Tianyi TYFZA1 V1.0.3
+- BL31 v1.5（Built: May 12 2022，g15ac7ae75）
+- BL31 v1.5（Built: Feb 22 2023，g6ebaf080d）
 
 仍在使用旧版 BL2/BL31 的设备，需要先强制刷入包含当前新版 BL2/BL31 的完整 boot 镜像完成升级。
 
 警告：强制刷写可能导致设备变砖。刷写前请先备份设备并确认机型与镜像匹配；操作风险由操作者自行承担。
-
-### TYFZA1 镜像说明
-
-TYFZA1 4GE 和 2.5G 共用同一个 U-Boot 镜像。V1.0.4 和 V1.0.5 标签仅用于通过 migration 工具校验，U-Boot 实际 payload 相同。
 
 ## 编译依赖
 
@@ -99,37 +79,18 @@ sudo apt-get install -y \
 
 ## 编译 U-Boot
 
-设置交叉编译器并编译 PT1500-H01：
-
 ```sh
 export CROSS_COMPILE=aarch64-linux-gnu-
 make O=output/youhua-pt1500-h01-2p5g youhua-pt1500-h01-2p5g_defconfig
 make O=output/youhua-pt1500-h01-2p5g -j"$(nproc)"
 ```
 
-各机型对应的 defconfig 和设备树如下：
-
-| 机型 | Defconfig | 设备树 |
-| --- | --- | --- |
-| Youhua PT1500-H01 2.5G | `youhua-pt1500-h01-2p5g_defconfig` | `rtl9617c-youhua-pt1500-h01-2p5g` |
-| Tianyi TYFZA1 V1.0.4 | `tianyi-tyfza1_defconfig` | `rtl9617c-tianyi-tyfza1` |
-| Tianyi TYFZA1 V1.0.5 | `tianyi-tyfza1_defconfig` | `rtl9617c-tianyi-tyfza1` |
-| Tianyi TYFCA1 V1.0.4 | `tianyi-tyfca1_defconfig` | `rtl9617c-tianyi-tyfca1` |
-| Tianyi TYFCA1 V1.0.5 | `tianyi-tyfca1_defconfig` | `rtl9617c-tianyi-tyfca1` |
-| Youhua PT1500-H10-CT 2.5G | `youhua-pt1500-h10-ct-2p5g_defconfig` | `rtl9617c-youhua-pt1500-h10-ct-2p5g` |
-| Youhua PT1570-H10-CT 2.5G | `youhua-pt1570-h10-ct-2p5g_defconfig` | `rtl9617c-youhua-pt1570-h10-ct-2p5g` |
-| Youhua PT1570-H10-CU 2.5G | `youhua-pt1570-h10-cu-2p5g_defconfig` | `rtl9617c-youhua-pt1570-h10-cu-2p5g` |
-| Youhua PT1570-R10-CU 4GE | `youhua-pt1570-r10-cu-4ge_defconfig` | `rtl9617c-youhua-pt1570-r10-cu-4ge` |
+| 项目 | 值 |
+| --- | --- |
+| Defconfig | `youhua-pt1500-h01-2p5g_defconfig` |
+| 设备树 | `rtl9617c-youhua-pt1500-h01-2p5g` |
 
 ## 构建发布镜像
-
-编译并校验所有支持的机型：
-
-```sh
-./build.sh all
-```
-
-构建 PT1500-H01 的完整发布镜像：
 
 ```sh
 ./build.sh youhua-pt1500-h01-2p5g
@@ -143,13 +104,13 @@ make O=output/youhua-pt1500-h01-2p5g -j"$(nproc)"
 ./build.sh youhua-pt1500-h01-2p5g verify
 ```
 
-生成的文件位于 `output/<board>/`：
+生成的文件位于 `output/youhua-pt1500-h01-2p5g/`：
 
 - `u-boot-dtb.bin`：带设备树的 U-Boot 镜像。
 - `bl33.bin`：压缩的自解压 BL33 镜像。
-- `<board>.fip.bin`：重建后的 FIP slot 镜像。
-- `<board>.boot.bin`：完整 boot 分区镜像（2 MiB）。
-- `<board>.manifest.json`：payload 和输出文件的摘要。
+- `youhua-pt1500-h01-2p5g.fip.bin`：重建后的 FIP slot 镜像。
+- `youhua-pt1500-h01-2p5g.boot.bin`：完整 boot 分区镜像（2 MiB）。
+- `youhua-pt1500-h01-2p5g.manifest.json`：payload 和输出文件的摘要。
 
 发布流程会保留原厂 BL2 和 BL31 payload，替换 BL33，重建 FIP 证书链，写入两个 FIP slot 并校验结果。分区布局和 FIP 偏移见 `tools/release/README.md`。
 
@@ -164,7 +125,7 @@ make O=output/youhua-pt1500-h01-2p5g -j"$(nproc)"
 适用于设备已能正常进入 U-Boot Web failsafe 的情况：
 
 1. 进入 Web failsafe，打开「分区备份」，导出 `boot`（mtd0）留底。
-2. 打开「更新 U-Boot」，选择完整的 `<board>.boot.bin`（2 MiB），不要选 `.fip.bin`。
+2. 打开「更新 U-Boot」，选择完整的 `youhua-pt1500-h01-2p5g.boot.bin`（2 MiB），不要选 `.fip.bin`。
 3. 等待写入与回读校验完成，期间不要断电。
 4. 重启，Web failsafe 机型名应显示 `Youhua PT1500-H01`。
 
@@ -176,15 +137,15 @@ https://github.com/lyq1996/rtl9617c-migration-tools
 
 ### 通过 BL2 XModem 刷写
 
-适用于设备已无法进入 U-Boot 的情况。先将包含 U-Boot 的 FIP 镜像写入 fip0 slot，然后通过 fip0 中的 U-Boot 刷写完整的 `<board>.boot.bin`。
+适用于设备已无法进入 U-Boot 的情况。先将包含 U-Boot 的 FIP 镜像写入 fip0 slot，然后通过 fip0 中的 U-Boot 刷写完整的 `youhua-pt1500-h01-2p5g.boot.bin`。
 
 0. 上电。
 1. 启动过程中持续按 `?????`。
 2. 输入 `M`。
 3. 输入 `F`。
-4. 通过 XModem 上传 `<board>.fip.bin`。
+4. 通过 XModem 上传 `youhua-pt1500-h01-2p5g.fip.bin`。
 5. 等待设备自动重启。
-6. 进入 U-Boot 后打开 Web failsafe，在 U-Boot 更新页面上传完整的 `<board>.boot.bin`。
+6. 进入 U-Boot 后打开 Web failsafe，在 U-Boot 更新页面上传完整的 `youhua-pt1500-h01-2p5g.boot.bin`。
 
 **注意**
 
